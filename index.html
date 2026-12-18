@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BaikalLubaWild — Lake Baikal</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    body {
+      min-height: 100vh;
+      background: #0b1922 url('bg.JPG') center/cover no-repeat fixed;
+      color: #ffffff;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 24px 16px 48px;
+      position: relative;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(8, 22, 30, 0.58) 0%, rgba(8, 22, 30, 0.85) 100%);
+      backdrop-filter: blur(6px);
+      z-index: 0;
+    }
+    .container {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+    .lang-bar {
+      width: 100%;
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 12px;
+    }
+    .lang-switch {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 20px;
+      padding: 3px;
+      display: inline-flex;
+      gap: 4px;
+    }
+    .lang-btn {
+      background: transparent;
+      border: none;
+      color: rgba(255, 255, 255, 0.75);
+      padding: 5px 12px;
+      border-radius: 16px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .lang-btn.active {
+      background: #ffffff;
+      color: #0b1922;
+    }
+    .avatar {
+      width: 116px;
+      height: 116px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+      margin-bottom: 14px;
+    }
+    h1 {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      margin-bottom: 10px;
+    }
+    .bio {
+      font-size: 15px;
+      line-height: 1.55;
+      color: rgba(255, 255, 255, 0.9);
+      margin-bottom: 24px;
+      padding: 0 6px;
+    }
+    .links {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      margin-bottom: 28px;
+    }
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      padding: 14px 18px;
+      border-radius: 14px;
+      text-decoration: none;
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(8px);
+      cursor: pointer;
+      transition: transform 0.15s, background 0.2s;
+    }
+    .btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+      transform: translateY(-2px);
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      border: none;
+      box-shadow: 0 6px 20px rgba(217, 119, 6, 0.35);
+    }
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #fbbf24 0%, #b45309 100%);
+    }
+    .badge {
+      font-size: 11px;
+      background: rgba(0, 0, 0, 0.3);
+      padding: 3px 8px;
+      border-radius: 8px;
+      margin-left: auto;
+      font-weight: 500;
+    }
+    .gallery-title {
+      width: 100%;
+      text-align: left;
+      font-size: 14px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.8);
+      margin-bottom: 10px;
+      letter-spacing: 0.4px;
+    }
+    .gallery {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+    .gallery img {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+    .gallery img:hover { transform: scale(1.03); }
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #10b981;
+      color: #ffffff;
+      padding: 12px 22px;
+      border-radius: 30px;
+      font-size: 14px;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+      opacity: 0;
+      transition: 0.3s ease;
+      z-index: 100;
+      white-space: nowrap;
+    }
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.9);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      z-index: 200;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img {
+      max-width: 100%;
+      max-height: 90vh;
+      border-radius: 12px;
+    }
+    .footer {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.45);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="lang-bar">
+      <div class="lang-switch">
+        <button class="lang-btn active" id="btn-en" onclick="setLang('en')">EN</button>
+        <button class="lang-btn" id="btn-cn" onclick="setLang('cn')">中文</button>
+        <button class="lang-btn" id="btn-ru" onclick="setLang('ru')">RU</button>
+      </div>
+    </div>
+
+    <img src="avatar.JPG" alt="BaikalLubaWild" class="avatar">
+    <h1>BaikalLubaWild</h1>
+
+    <p class="bio" id="bio-text">
+      Authentic stories from Lake Baikal — wild nature and outdoor life. Watch my videos, and visit UniFans for exclusive photos, behind-the-scenes content, and private Lake Baikal tours.
+    </p>
+
+    <div class="links">
+      <a id="link-unifans" href="#" target="_blank" rel="noopener" class="btn btn-primary">
+        <span>✨ UniFans</span>
+        <span class="badge" id="badge-unifans">Photos & Tours</span>
+      </a>
+
+      <a id="link-yt" href="#" target="_blank" rel="noopener" class="btn">
+        <span>▶ YouTube</span>
+      </a>
+
+      <a id="link-bilicn" href="#" target="_blank" rel="noopener" class="btn">
+        <span id="lbl-bili-cn">📺 Bilibili (China)</span>
+      </a>
+
+      <a id="link-biligl" href="#" target="_blank" rel="noopener" class="btn">
+        <span id="lbl-bili-gl">🌐 Bilibili (Global)</span>
+      </a>
+
+      <button class="btn" onclick="copyID('baikallyubawild', 'Xiaohongshu')">
+        <span id="lbl-xhs">📕 Xiaohongshu (rednote)</span>
+        <span class="badge" id="badge-xhs">Copy ID</span>
+      </button>
+
+      <button class="btn" onclick="copyID('BaikalLubaWild', 'WeChat')">
+        <span>💬 WeChat</span>
+        <span class="badge" id="badge-wc">Copy ID</span>
+      </button>
+
+      <a id="link-vk" href="#" target="_blank" rel="noopener" class="btn">
+        <span>💙 VK</span>
+      </a>
+
+      <a id="link-rt" href="#" target="_blank" rel="noopener" class="btn">
+        <span>🎬 RUTUBE</span>
+      </a>
+    </div>
+
+    <div class="gallery-title" id="gal-title">Lake Baikal Moments</div>
+    <div class="gallery">
+      <img src="1.JPG" alt="Baikal 1" onclick="openImg(this.src)">
+      <img src="2.JPG" alt="Baikal 2" onclick="openImg(this.src)">
+      <img src="3.JPG" alt="Baikal 3" onclick="openImg(this.src)">
+      <img src="4.JPG" alt="Baikal 4" onclick="openImg(this.src)">
+      <img src="5.JPG" alt="Baikal 5" onclick="openImg(this.src)">
+      <img src="6.JPG" alt="Baikal 6" onclick="openImg(this.src)">
+    </div>
+
+    <div class="footer">© BaikalLubaWild • Lake Baikal</div>
+  </div>
+
+  <div class="toast" id="toast">Copied!</div>
+
+  <div class="lightbox" id="lightbox" onclick="this.classList.remove('open')">
+    <img id="lightbox-img" src="" alt="Preview">
+  </div>
+
+  <script>
+    const p = 'https:' + '//';
+    document.getElementById('link-unifans').href = p + 'app.' + 'unifans.io' + '/c/baikallyubawild';
+    document.getElementById('link-yt').href = p + 'www.' + 'youtube.com' + '/@BaikallyubaWild';
+    document.getElementById('link-bilicn').href = p + 'space.' + 'bilibili.com' + '/3744947230478143';
+    document.getElementById('link-biligl').href = p + 'www.' + 'bilibili.tv' + '/en/space/1835027664';
+    document.getElementById('link-vk').href = p + 'vk.' + 'ru' + '/baikallyubawild';
+    document.getElementById('link-rt').href = p + 'rutube.' + 'ru' + '/channel/23897137/';
+
+    let currentLang = 'en';
+    const content = {
+      en: {
+        bio: "Authentic stories from Lake Baikal — wild nature and outdoor life. Watch my videos, and visit UniFans for exclusive photos, behind-the-scenes content, and private Lake Baikal tours.",
+        unifans: "Photos & Tours",
+        biliCn: "📺 Bilibili (China)",
+        biliGl: "🌐 Bilibili (Global)",
+        xhs: "📕 Xiaohongshu (rednote)",
+        copy: "Copy ID",
+        gal: "Lake Baikal Moments",
+        copiedMsg: " ID copied: "
+      },
+      cn: {
+        bio: "来自贝加尔湖的真实故事——原始自然与户外生活。欢迎观看我的视频，或前往 UniFans 解锁独家写真、幕后花絮以及贝加尔湖私人定制之旅。",
+        unifans: "独家写真与定制游",
+        biliCn: "📺 哔哩哔哩 (国内版)",
+        biliGl: "🌐 Bilibili (国际版)",
+        xhs: "📕 小红书 (rednote)",
+        copy: "复制 ID",
+        gal: "贝加尔湖瞬间",
+        copiedMsg: " ID 已复制: "
+      },
+      ru: {
+        bio: "Настоящие истории с озера Байкал — дикая природа и жизнь на свежем воздухе. Смотрите мои видео, а на UniFans открывайте эксклюзивные фото, бэкстейдж и подробности об авторских турах на Байкал.",
+        unifans: "Фото и туры",
+        biliCn: "📺 Bilibili (Китай)",
+        biliGl: "🌐 Bilibili (Global)",
+        xhs: "📕 Xiaohongshu (rednote)",
+        copy: "Скопировать ID",
+        gal: "Мгновения Байкала",
+        copiedMsg: " ID скопирован: "
+      }
+    };
+
+    function setLang(lang) {
+      currentLang = lang;
+      document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+      document.getElementById('btn-cn').classList.toggle('active', lang === 'cn');
+      document.getElementById('btn-ru').classList.toggle('active', lang === 'ru');
+      document.getElementById('bio-text').textContent = content[lang].bio;
+      document.getElementById('badge-unifans').textContent = content[lang].unifans;
+      document.getElementById('lbl-bili-cn').textContent = content[lang].biliCn;
+      document.getElementById('lbl-bili-gl').textContent = content[lang].biliGl;
+      document.getElementById('lbl-xhs').textContent = content[lang].xhs;
+      document.getElementById('badge-xhs').textContent = content[lang].copy;
+      document.getElementById('badge-wc').textContent = content[lang].copy;
+      document.getElementById('gal-title').textContent = content[lang].gal;
+    }
+
+    function copyID(id, platform) {
+      navigator.clipboard.writeText(id).then(() => {
+        const toast = document.getElementById('toast');
+        toast.textContent = platform + content[currentLang].copiedMsg + id;
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 2800);
+      });
+    }
+
+    function openImg(src) {
+      document.getElementById('lightbox-img').src = src;
+      document.getElementById('lightbox').classList.add('open');
+    }
+  </script>
+</body>
+</html>
